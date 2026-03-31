@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+<center><h1>Special Digital Clock</h1></center>
+<div id="result"></div>
+
+<script>
+    
+
+function digitalclock(){
+    let time = new Date();
+    let day = time.getDay();
+    let hours = time.getHours();
+    let minutes = time.getMinutes();
+    let seconds = time.getSeconds();
+    
+    
+    
+
+    document.getElementById("result").innerHTML = `${hours}:${minutes}:${seconds}:${day}`
+}
+
+setInterval(digitalclock, 1000)
+digitalclock()
+
+</script>
+</body>
+</html>

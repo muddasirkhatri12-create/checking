@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASHA - Premium Kitchen Appliances</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --bg-secondary: #1a1a1a;
+            --fg: #ffffff;
+            --muted: #8a8a8a;
+            --accent: #c9a96e;
+            --accent-hover: #dfc08a;
+            --card: #141414;
+            --border: #2a2a2a;
+            --copper: #b87333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        /* Slider */
+        .slider-container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transform: scale(1.1);
+            transition: transform 8s ease-out;
+        }
+
+        .slide.active .slide-bg {
+            transform: scale(1);
+        }
+
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(13,13,13,0.9) 0%, rgba(13,13,13,0.4) 50%, rgba(13,13,13,0.7) 100%);
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        /* Dropdown */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            min-width: 220px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            color: var(--muted);
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-secondary);
+            color: var(--accent);
+            padding-left: 1.5rem;
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(201,169,110,0.1);
+        }
+
+        .product-card img {
+            transition: transform 0.6s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Category Cards */
+        .category-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 1;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%);
+            z-index: 1;
+        }
+
+        .category-card img {
+            transition: transform 0.6s ease;
+        }
+
+        .category-card:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201,169,110,0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--fg);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Store Card */
+        .store-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .store-card:hover {
+            border-color: var(--accent);
+            transform: translateX(8px);
+        }
+
+        /* Support Links */
+        .support-card {
+            background: linear-gradient(135deg, var(--card) 0%, var(--bg-secondary) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            text-align: center;
+        }
+
+        .support-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .support-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--copper) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Slider Dots */
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active + .modal-content,
+        .modal-content.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Form Inputs */
+        .form-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--fg);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input::placeholder {
+            color: var(--muted);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            padding: 2rem;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,169,110,0.08) 0%, transparent 70%);
+            filter: blur(80px);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.95); }
+            75% { transform: translate(40px, 40px) scale(1.05); }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center">
+                        <span class="font-display text-xl font-bold text-white">T</span>
+                    </div>
+                    <span class="font-display text-2xl font-semibold tracking-wide">TASHA</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#home" class="nav-link text-sm uppercase tracking-wider">Home</a>
+                    
+                    <!-- Products Dropdown -->
+                    <div class="dropdown">
+                        <a href="#products" class="nav-link text-sm uppercase tracking-wider flex items-center gap-1">
+                            Products
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#cookware" class="dropdown-item">Cookware</a>
+                            <a href="#refrigeration" class="dropdown-item">Refrigeration</a>
+                            <a href="#appliances" class="dropdown-item">Appliances</a>
+                            <a href="#food-storage" class="dropdown-item">Food Storage</a>
+                        </div>
+                    </div>
+
+                    <a href="#upcoming" class="nav-link text-sm uppercase tracking-wider">Upcoming</a>
+                    <a href="#store-locator" class="nav-link text-sm uppercase tracking-wider">Store Locator</a>
+                    
+                    <!-- Support Dropdown -->
+                    <div class="dropdown">
+                        <a href="#support" class="nav-link text-sm uppercase tracking-wider flex items-center gap-1">
+                            Support
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#manuals" class="dropdown-item">Product Manuals</a>
+                            <a href="#expert-advice" class="dropdown-item">Expert Advice</a>
+                            <a href="#complaint" class="dropdown-item">Register Complaint</a>
+                        </div>
+                    </div>
+
+                    <a href="#contact" class="nav-link text-sm uppercase tracking-wider">Contact</a>
+                </div>
+
+                <!-- Feedback Button -->
+                <div class="hidden lg:flex items-center gap-4">
+                    <button onclick="openModal('feedbackModal')" class="btn-outline text-sm">Feedback</button>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button class="lg:hidden p-2" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="absolute top-4 right-4" onclick="toggleMobileMenu()" aria-label="Close menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <div class="flex flex-col gap-6 mt-12">
+            <a href="#home" class="text-lg" onclick="toggleMobileMenu()">Home</a>
+            <a href="#products" class="text-lg" onclick="toggleMobileMenu()">Products</a>
+            <a href="#upcoming" class="text-lg" onclick="toggleMobileMenu()">Upcoming</a>
+            <a href="#store-locator" class="text-lg" onclick="toggleMobileMenu()">Store Locator</a>
+            <a href="#support" class="text-lg" onclick="toggleMobileMenu()">Support</a>
+            <a href="#contact" class="text-lg" onclick="toggleMobileMenu()">Contact</a>
+            <button onclick="openModal('feedbackModal'); toggleMobileMenu();" class="btn-primary text-sm mt-4">Feedback</button>
+        </div>
+    </div>
+
+    <!-- Hero Slider -->
+    <section id="home" class="slider-container">
+        <div class="slides-wrapper">
+            <!-- Slide 1 -->
+            <div class="slide active" data-slide="0">
+                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1920&q=80')"></div>
+                <div class="slide-overlay"></div>
+                <div class="absolute inset-0 flex items-center z-10">
+                    <div class="max-w-7xl mx-auto px-6 w-full">
+                        <div class="max-w-2xl">
+                            <span class="inline-block px-4 py-2 border border-amber-600/50 rounded-full text-amber-500 text-sm mb-6 reveal">Premium Quality Since 1985</span>
+                            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 leading-tight reveal">
+                                Elevate Your <br><span class="text-amber-500">Culinary</span> Journey
+                            </h1>
+                            <p class="text-gray-400 text-lg mb-8 max-w-xl reveal">
+                                Discover premium kitchen appliances designed for modern homes. Experience innovation, durability, and elegance in every product.
+                            </p>
+                            <div class="flex flex-wrap gap-4 reveal">
+                                <a href="#products" class="btn-primary">Explore Products</a>
+                                <a href="#upcoming" class="btn-outline">Coming Soon</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide" data-slide="1">
+                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1556909114-44e3e9399a2a?w=1920&q=80')"></div>
+                <div class="slide-overlay"></div>
+                <div class="absolute inset-0 flex items-center z-10">
+                    <div class="max-w-7xl mx-auto px-6 w-full">
+                        <div class="max-w-2xl">
+                            <span class="inline-block px-4 py-2 border border-amber-600/50 rounded-full text-amber-500 text-sm mb-6">Innovation Meets Tradition</span>
+                            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                                Professional <br><span class="text-amber-500">Cookware</span> Collection
+                            </h1>
+                            <p class="text-gray-400 text-lg mb-8 max-w-xl">
+                                Crafted with precision engineering and premium materials for exceptional cooking performance every time.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="#cookware" class="btn-primary">View Collection</a>
+                                <a href="#store-locator" class="btn-outline">Find a Store</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="slide" data-slide="2">
+                <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1574269909862-7e1d3c1a9a0a?w=1920&q=80')"></div>
+                <div class="slide-overlay"></div>
+                <div class="absolute inset-0 flex items-center z-10">
+                    <div class="max-w-7xl mx-auto px-6 w-full">
+                        <div class="max-w-2xl">
+                            <span class="inline-block px-4 py-2 border border-amber-600/50 rounded-full text-amber-500 text-sm mb-6">Smart Technology</span>
+                            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                                Smart <span class="text-amber-500">Refrigeration</span> Solutions
+                            </h1>
+                            <p class="text-gray-400 text-lg mb-8 max-w-xl">
+                                Keep your food fresh longer with our advanced refrigeration technology and energy-efficient designs.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="#refrigeration" class="btn-primary">Shop Now</a>
+                                <a href="#expert-advice" class="btn-outline">Expert Advice</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slider Controls -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-3 z-20">
+            <button class="slider-dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 right-8 z-20 hidden md:block">
+            <div class="flex flex-col items-center gap-2 animate-bounce">
+                <span class="text-xs uppercase tracking-wider text-gray-500">Scroll</span>
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Categories -->
+    <section id="products" class="py-24 relative overflow-hidden">
+        <div class="animated-bg top-0 left-0"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="text-amber-500 text-sm uppercase tracking-widest">Our Collection</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Product Categories</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Explore our comprehensive range of kitchen appliances designed to make your cooking experience effortless and enjoyable.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Cookware -->
+                <div class="category-card reveal" id="cookware" onclick="showCategoryProducts('cookware')">
+                    <img src="https://images.unsplash.com/photo-1584990347449-a5d9f8db5a3d?w=600&q=80" alt="Cookware" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+                        <h3 class="font-display text-2xl font-semibold mb-2">Cookware</h3>
+                        <p class="text-gray-400 text-sm mb-4">Pots, Pans & More</p>
+                        <span class="text-amber-500 text-sm flex items-center gap-2">
+                            View Products
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Refrigeration -->
+                <div class="category-card reveal" id="refrigeration" onclick="showCategoryProducts('refrigeration')">
+                    <img src="https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=600&q=80" alt="Refrigeration" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+                        <h3 class="font-display text-2xl font-semibold mb-2">Refrigeration</h3>
+                        <p class="text-gray-400 text-sm mb-4">Fridges & Freezers</p>
+                        <span class="text-amber-500 text-sm flex items-center gap-2">
+                            View Products
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Appliances -->
+                <div class="category-card reveal" id="appliances" onclick="showCategoryProducts('appliances')">
+                    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Appliances" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+                        <h3 class="font-display text-2xl font-semibold mb-2">Appliances</h3>
+                        <p class="text-gray-400 text-sm mb-4">Blenders, Mixers & More</p>
+                        <span class="text-amber-500 text-sm flex items-center gap-2">
+                            View Products
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Food Storage -->
+                <div class="category-card reveal" id="food-storage" onclick="showCategoryProducts('food-storage')">
+                    <img src="https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=600&q=80" alt="Food Storage" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 right-0 p-6 z-10">
+                        <h3 class="font-display text-2xl font-semibold mb-2">Food Storage</h3>
+                        <p class="text-gray-400 text-sm mb-4">Containers & Organizers</p>
+                        <span class="text-amber-500 text-sm flex items-center gap-2">
+                            View Products
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Products Modal -->
+    <div id="categoryModal" class="modal-overlay" onclick="closeModal('categoryModal')"></div>
+    <div id="categoryModalContent" class="modal-content max-w-4xl" style="max-height: 80vh; overflow-y: auto;">
+        <button onclick="closeModal('categoryModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white" aria-label="Close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <div id="categoryModalBody"></div>
+    </div>
+
+    <!-- Upcoming Products -->
+    <section id="upcoming" class="py-24 bg-gradient-to-b from-transparent to-zinc-900/50 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-12 mb-16">
+                <div class="reveal">
+                    <span class="text-amber-500 text-sm uppercase tracking-widest">Coming Soon</span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold mt-4">Upcoming Products</h2>
+                </div>
+                <p class="text-gray-400 max-w-md reveal">Be the first to experience our latest innovations. Sign up for notifications and exclusive early access.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Upcoming Product 1 -->
+                <div class="product-card reveal">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1594995846645-e58bac449c46?w=500&q=80" alt="Smart Air Fryer" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-amber-600 rounded-full text-xs font-semibold">Coming Q2 2025</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-semibold mb-2">Smart Air Fryer Pro</h3>
+                        <p class="text-gray-400 text-sm mb-4">AI-powered cooking with 12 preset programs and app connectivity.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-amber-500 font-semibold">$299.99</span>
+                            <button class="btn-outline text-sm py-2 px-4">Notify Me</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Product 2 -->
+                <div class="product-card reveal">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1585237672814-8f85a8118bf6?w=500&q=80" alt="Induction Cooktop" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-amber-600 rounded-full text-xs font-semibold">Coming Q3 2025</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-semibold mb-2">Induction Cooktop X1</h3>
+                        <p class="text-gray-400 text-sm mb-4">Precision temperature control with touch interface and safety features.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-amber-500 font-semibold">$549.99</span>
+                            <button class="btn-outline text-sm py-2 px-4">Notify Me</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Product 3 -->
+                <div class="product-card reveal">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1563850980546-fb46b935f8d8?w=500&q=80" alt="Smart Blender" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 left-4 px-3 py-1 bg-amber-600 rounded-full text-xs font-semibold">Coming Q2 2025</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display text-xl font-semibold mb-2">Vortex Blender 2000</h3>
+                        <p class="text-gray-400 text-sm mb-4">2000W motor with smart blending technology and self-cleaning mode.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-amber-500 font-semibold">$189.99</span>
+                            <button class="btn-outline text-sm py-2 px-4">Notify Me</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Section -->
+    <section id="support" class="py-24 relative overflow-hidden">
+        <div class="animated-bg top-1/2 right-0"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <span class="text-amber-500 text-sm uppercase tracking-widest">We're Here to Help</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Support Center</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Get the help you need with our comprehensive support resources. Our team is dedicated to ensuring your satisfaction.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Product Manuals -->
+                <div class="support-card reveal" id="manuals">
+                    <div class="support-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">Product Manuals</h3>
+                    <p class="text-gray-400 text-sm mb-6">Download user manuals and guides for all TASHA products.</p>
+                    <button onclick="openModal('manualsModal')" class="btn-outline text-sm py-2 px-6">Browse Manuals</button>
+                </div>
+
+                <!-- Expert Advice -->
+                <div class="support-card reveal" id="expert-advice">
+                    <div class="support-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">Expert Advice</h3>
+                    <p class="text-gray-400 text-sm mb-6">Get personalized recommendations from our kitchen appliance experts.</p>
+                    <button onclick="openModal('expertModal')" class="btn-outline text-sm py-2 px-6">Ask an Expert</button>
+                </div>
+
+                <!-- Register Complaint -->
+                <div class="support-card reveal" id="complaint">
+                    <div class="support-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold mb-3">Register Complaint</h3>
+                    <p class="text-gray-400 text-sm mb-6">We value your feedback. Register any issues and we'll resolve them promptly.</p>
+                    <button onclick="openModal('complaintModal')" class="btn-outline text-sm py-2 px-6">File Complaint</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Store Locator -->
+    <section id="store-locator" class="py-24 bg-gradient-to-b from-zinc-900/50 to-transparent relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <span class="text-amber-500 text-sm uppercase tracking-widest">Find Us</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Store Locator</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Visit our stores to experience TASHA products in person. Our knowledgeable staff is ready to assist you.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Map Area -->
+                <div class="bg-zinc-900 rounded-2xl overflow-hidden h-96 lg:h-auto reveal relative">
+                    <div class="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-transparent"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-16 h-16 rounded-full bg-amber-600/20 flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <p class="text-gray-400">Interactive Map</p>
+                            <p class="text-sm text-gray-500 mt-1">Select a store to view location</p>
+                        </div>
+                    </div>
+                    <!-- Store markers -->
+                    <div class="absolute top-1/4 left-1/3 w-4 h-4 bg-amber-500 rounded-full animate-pulse cursor-pointer" onclick="selectStore(0)"></div>
+                    <div class="absolute top-1/2 left-1/2 w-4 h-4 bg-amber-500 rounded-full animate-pulse cursor-pointer" onclick="selectStore(1)"></div>
+                    <div class="absolute top-2/3 left-1/4 w-4 h-4 bg-amber-500 rounded-full animate-pulse cursor-pointer" onclick="selectStore(2)"></div>
+                    <div class="absolute top-1/3 right-1/4 w-4 h-4 bg-amber-500 rounded-full animate-pulse cursor-pointer" onclick="selectStore(3)"></div>
+                </div>
+
+                <!-- Store List -->
+                <div class="space-y-4 reveal" id="storeList">
+                    <!-- Stores will be rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative overflow-hidden">
+        <div class="animated-bg bottom-0 left-1/2"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Contact Info -->
+                <div class="reveal">
+                    <span class="text-amber-500 text-sm uppercase tracking-widest">Get in Touch</span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Contact Us</h2>
+                    <p class="text-gray-400 mb-8">Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-amber-600/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Headquarters</h4>
+                                <p class="text-gray-400">123 Innovation Drive, Tech City, TC 10001</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-amber-600/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Email</h4>
+                                <p class="text-gray-400">support@tasha.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-amber-600/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Phone</h4>
+                                <p class="text-gray-400">+1 (800) TASHA-00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8 reveal">
+                    <form id="contactForm" onsubmit="handleContactSubmit(event)">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Full Name</label>
+                                <input type="text" class="form-input" placeholder="John Doe" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Email Address</label>
+                                <input type="email" class="form-input" placeholder="john@example.com" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subject</label>
+                                <select class="form-input">
+                                    <option value="">Select a topic</option>
+                                    <option value="product">Product Inquiry</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="warranty">Warranty Claim</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Message</label>
+                                <textarea class="form-input h-32 resize-none" placeholder="How can we help you?" required></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary w-full">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-zinc-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center">
+                            <span class="font-display text-lg font-bold text-white">T</span>
+                        </div>
+                        <span class="font-display text-xl font-semibold">TASHA</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Premium kitchen appliances for modern homes. Quality, innovation, and elegance since 1985.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-amber-600 transition-colors" aria-label="Facebook">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.77,7.46H14.5v-1.9c0-.9.6-1.1,1-1.1h3V.5h-4.33C10.24.5,9.5,3.44,9.5,5.32v2.15h-3v4h3v12h5v-12h3.85l.42-4Z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-amber-600 transition-colors" aria-label="Instagram">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2.16c3.2,0,3.58,0,4.85.07,3.25.15,4.77,1.69,4.92,4.92.06,1.27.07,1.65.07,4.85s0,3.58-.07,4.85c-.15,3.23-1.66,4.77-4.92,4.92-1.27.06-1.65.07-4.85.07s-3.58,0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.65-.07-4.85s0-3.58.07-4.85C2.38,3.92,3.9,2.38,7.15,2.23,8.42,2.18,8.8,2.16,12,2.16ZM12,0C8.74,0,8.33,0,7.05.07c-4.27.2-6.78,2.71-7,7C0,8.33,0,8.74,0,12s0,3.67.07,4.95c.2,4.27,2.71,6.78,7,7C8.33,24,8.74,24,12,24s3.67,0,4.95-.07c4.27-.2,6.78-2.71,7-7C24,15.67,24,15.26,24,12s0-3.67-.07-4.95c-.2-4.27-2.71-6.78-7-7C15.67,0,15.26,0,12,0Zm0,5.84A6.16,6.16,0,1,0,18.16,12,6.16,6.16,0,0,0,12,5.84ZM12,16a4,4,0,1,1,4-4A4,4,0,0,1,12,16ZM18.41,4.15a1.44,1.44,0,1,0,1.44,1.44A1.44,1.44,0,0,0,18.41,4.15Z"/></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center hover:bg-amber-600 transition-colors" aria-label="Twitter">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.95,4.57a10,10,0,0,1-2.82.77,4.96,4.96,0,0,0,2.16-2.72,9.9,9.9,0,0,1-3.12,1.19,4.92,4.92,0,0,0-8.39,4.49A14,14,0,0,1,1.64,3.16,4.92,4.92,0,0,0,3.16,9.72,4.86,4.86,0,0,1,.96,9.11v.06a4.93,4.93,0,0,0,3.95,4.83,4.86,4.86,0,0,1-2.22.08,4.93,4.93,0,0,0,4.6,3.42A9.87,9.87,0,0,1,0,19.54a13.94,13.94,0,0,0,7.55,2.21A13.9,13.9,0,0,0,21.54,7.68c0-.21,0-.42,0-.63A10,10,0,0,0,24,4.59Z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Products -->
+                <div>
+                    <h4 class="font-semibold mb-6">Products</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#cookware" class="hover:text-amber-500 transition-colors">Cookware</a></li>
+                        <li><a href="#refrigeration" class="hover:text-amber-500 transition-colors">Refrigeration</a></li>
+                        <li><a href="#appliances" class="hover:text-amber-500 transition-colors">Appliances</a></li>
+                        <li><a href="#food-storage" class="hover:text-amber-500 transition-colors">Food Storage</a></li>
+                        <li><a href="#upcoming" class="hover:text-amber-500 transition-colors">Upcoming Products</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h4 class="font-semibold mb-6">Support</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#manuals" class="hover:text-amber-500 transition-colors">Product Manuals</a></li>
+                        <li><a href="#expert-advice" class="hover:text-amber-500 transition-colors">Expert Advice</a></li>
+                        <li><a href="#complaint" class="hover:text-amber-500 transition-colors">Register Complaint</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition-colors">Warranty Information</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h4 class="font-semibold mb-6">Company</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-amber-500 transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition-colors">Careers</a></li>
+                        <li><a href="#store-locator" class="hover:text-amber-500 transition-colors">Store Locator</a></li>
+                        <li><a href="#contact" class="hover:text-amber-500 transition-colors">Contact Us</a></li>
+                        <li><button onclick="openModal('feedbackModal')" class="hover:text-amber-500 transition-colors">Feedback</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-zinc-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">2025 TASHA. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-amber-500 transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-amber-500 transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal-overlay" onclick="closeModal('feedbackModal')"></div>
+    <div id="feedbackModalContent" class="modal-content">
+        <button onclick="closeModal('feedbackModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white" aria-label="Close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <h3 class="font-display text-2xl font-semibold mb-6">Share Your Feedback</h3>
+        <form onsubmit="handleFeedbackSubmit(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Rating</label>
+                    <div class="flex gap-2" id="ratingStars">
+                        <button type="button" class="star-btn text-2xl text-gray-600 hover:text-amber-500 transition-colors" data-rating="1">★</button>
+                        <button type="button" class="star-btn text-2xl text-gray-600 hover:text-amber-500 transition-colors" data-rating="2">★</button>
+                        <button type="button" class="star-btn text-2xl text-gray-600 hover:text-amber-500 transition-colors" data-rating="3">★</button>
+                        <button type="button" class="star-btn text-2xl text-gray-600 hover:text-amber-500 transition-colors" data-rating="4">★</button>
+                        <button type="button" class="star-btn text-2xl text-gray-600 hover:text-amber-500 transition-colors" data-rating="5">★</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Your Feedback</label>
+                    <textarea class="form-input h-24 resize-none" placeholder="Tell us what you think..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full">Submit Feedback</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Complaint Modal -->
+    <div id="complaintModal" class="modal-overlay" onclick="closeModal('complaintModal')"></div>
+    <div id="complaintModalContent" class="modal-content">
+        <button onclick="closeModal('complaintModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white" aria-label="Close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <h3 class="font-display text-2xl font-semibold mb-6">Register Complaint</h3>
+        <form onsubmit="handleComplaintSubmit(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Product Name</label>
+                    <input type="text" class="form-input" placeholder="Enter product name" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Purchase Date</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Issue Description</label>
+                    <textarea class="form-input h-24 resize-none" placeholder="Describe the issue..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full">Submit Complaint</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Expert Advice Modal -->
+    <div id="expertModal" class="modal-overlay" onclick="closeModal('expertModal')"></div>
+    <div id="expertModalContent" class="modal-content">
+        <button onclick="closeModal('expertModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white" aria-label="Close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <h3 class="font-display text-2xl font-semibold mb-6">Ask an Expert</h3>
+        <form onsubmit="handleExpertSubmit(event)">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Category</label>
+                    <select class="form-input" required>
+                        <option value="">Select category</option>
+                        <option value="cookware">Cookware</option>
+                        <option value="refrigeration">Refrigeration</option>
+                        <option value="appliances">Appliances</option>
+                        <option value="food-storage">Food Storage</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Your Question</label>
+                    <textarea class="form-input h-24 resize-none" placeholder="What would you like to know?" required></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email for Response</label>
+                    <input type="email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Submit Question</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Manuals Modal -->
+    <div id="manualsModal" class="modal-overlay" onclick="closeModal('manualsModal')"></div>
+    <div id="manualsModalContent" class="modal-content max-w-2xl">
+        <button onclick="closeModal('manualsModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white" aria-label="Close">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <h3 class="font-display text-2xl font-semibold mb-6">Product Manuals</h3>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            <a href="#" class="flex items-center justify-between p-4 bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <div>
+                        <p class="font-medium">Professional Cookware Set</p>
+                        <p class="text-sm text-gray-500">PDF - 2.4 MB</p>
+                    </div>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+            </a>
+            <a href="#" class="flex items-center justify-between p-4 bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <div>
+                        <p class="font-medium">Smart Refrigerator Series</p>
+                        <p class="text-sm text-gray-500">PDF - 5.1 MB</p>
+                    </div>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+            </a>
+            <a href="#" class="flex items-center justify-between p-4 bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <div>
+                        <p class="font-medium">Vortex Blender 2000</p>
+                        <p class="text-sm text-gray-500">PDF - 1.8 MB</p>
+                    </div>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+            </a>
+            <a href="#" class="flex items-center justify-between p-4 bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <div>
+                        <p class="font-medium">Food Storage Container Set</p>
+                        <p class="text-sm text-gray-500">PDF - 1.2 MB</p>
+                    </div>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const categoryProducts = {
+            cookware: {
+                title: 'Cookware',
+                items: [
+                    { name: 'Professional Cooking Pot', price: '$89.99', image: 'https://images.unsplash.com/photo-1584990347449-a5d9f8db5a3d?w=300&q=80' },
+                    { name: 'Non-Stick Frying Pan', price: '$49.99', image: 'https://images.unsplash.com/photo-1592154395709-71d9ff659cd0?w=300&q=80' },
+                    { name: 'Stainless Steel Saucepan', price: '$59.99', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&q=80' },
+                    { name: 'Cast Iron Dutch Oven', price: '$129.99', image: 'https://images.unsplash.com/photo-1585442245543-45429a7f194d?w=300&q=80' },
+                    { name: 'Wok with Lid', price: '$79.99', image: 'https://images.unsplash.com/photo-1594995846645-e58bac449c46?w=300&q=80' },
+                    { name: 'Stock Pot 12qt', price: '$99.99', image: 'https://images.unsplash.com/photo-1574269909862-7e1d3c1a9a0a?w=300&q=80' }
+                ]
+            },
+            refrigeration: {
+                title: 'Refrigeration',
+                items: [
+                    { name: 'French Door Refrigerator', price: '$2,499.99', image: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=300&q=80' },
+                    { name: 'Side-by-Side Fridge', price: '$1,899.99', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=80' },
+                    { name: 'Chest Freezer', price: '$699.99', image: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=300&q=80' },
+                    { name: 'Compact Refrigerator', price: '$299.99', image: 'https://images.unsplash.com/photo-1536353284924-9220c464e262?w=300&q=80' }
+                ]
+            },
+            appliances: {
+                title: 'Appliances',
+                items: [
+                    { name: 'Professional Blender', price: '$149.99', image: 'https://images.unsplash.com/photo-1563850980546-fb46b935f8d8?w=300&q=80' },
+                    { name: 'Stand Mixer', price: '$349.99', image: 'https://images.unsplash.com/photo-1594995846645-e58bac449c46?w=300&q=80' },
+                    { name: 'Food Processor', price: '$199.99', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&q=80' },
+                    { name: 'Toaster Oven', price: '$89.99', image: 'https://images.unsplash.com/photo-1584990347449-a5d9f8db5a3d?w=300&q=80' },
+                    { name: 'Electric Kettle', price: '$69.99', image: 'https://images.unsplash.com/photo-1592154395709-71d9ff659cd0?w=300&q=80' }
+                ]
+            },
+            'food-storage': {
+                title: 'Food Storage',
+                items: [
+                    { name: 'Glass Container Set', price: '$49.99', image: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=300&q=80' },
+                    { name: 'Vacuum Seal Containers', price: '$79.99', image: 'https://images.unsplash.com/photo-1574269909862-7e1d3c1a9a0a?w=300&q=80' },
+                    { name: 'Pantry Organizers', price: '$39.99', image: 'https://images.unsplash.com/photo-1585442245543-45429a7f194d?w=300&q=80' },
+                    { name: 'Food Canisters Set', price: '$59.99', image: 'https://images.unsplash.com/photo-1556909114-944d6cieee3e?w=300&q=80' }
+                ]
+            }
+        };
+
+        const stores = [
+            { name: 'TASHA Flagship Store', address: '123 Innovation Drive, Tech City, TC 10001', phone: '+1 (800) TASHA-01', hours: 'Mon-Sat: 9AM-9PM, Sun: 10AM-6PM' },
+            { name: 'TASHA Downtown', address: '456 Central Avenue, Metro Plaza, MC 20002', phone: '+1 (800) TASHA-02', hours: 'Mon-Sat: 10AM-8PM, Sun: 11AM-5PM' },
+            { name: 'TASHA Westside', address: '789 Boulevard Street, West Mall, WM 30003', phone: '+1 (800) TASHA-03', hours: 'Mon-Sat: 9AM-9PM, Sun: 10AM-6PM' },
+            { name: 'TASHA Outlet', address: '321 Factory Road, Outlet Center, OC 40004', phone: '+1 (800) TASHA-04', hours: 'Mon-Sun: 10AM-7PM' }
+        ];
+
+        // Initialize
+        let currentSlide = 0;
+        let slideInterval = null;
+        let currentRating = 0;
+        const totalSlides = 3;
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            initSlider();
+            initScrollReveal();
+            initNavScroll();
+            renderStores();
+            initRatingStars();
+        });
+
+        // Slider Functions
+        function initSlider() {
+            const dots = document.querySelectorAll('.slider-dot');
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    goToSlide(parseInt(dot.dataset.slide));
+                });
+            });
+            startSlideshow();
+        }
+
+        function goToSlide(index) {
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.slider-dot');
+            
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            
+            currentSlide = index;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % totalSlides);
+        }
+
+        function startSlideshow() {
+            if (slideInterval) clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 6000);
+        }
+
+        // Scroll Reveal
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, index * 100);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            reveals.forEach(el => observer.observe(el));
+        }
+
+        // Nav Scroll Effect
+        function initNavScroll() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.style.background = 'rgba(13, 13, 13, 0.95)';
+                    navbar.style.backdropFilter = 'blur(20px)';
+                    navbar.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                } else {
+                    navbar.style.background = 'transparent';
+                    navbar.style.backdropFilter = 'none';
+                    navbar.style.borderBottom = 'none';
+                }
+            });
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            const overlay = document.getElementById(modalId);
+            const content = document.getElementById(modalId + 'Content');
+            overlay.classList.add('active');
+            content.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const overlay = document.getElementById(modalId);
+            const content = document.getElementById(modalId + 'Content');
+            overlay.classList.remove('active');
+            content.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Category Products
+        function showCategoryProducts(category) {
+            const cat = categoryProducts[category];
+            if (!cat) return;
+
+            const modalBody = document.getElementById('categoryModalBody');
+            modalBody.innerHTML = `
+                <h3 class="font-display text-2xl font-semibold mb-6">${cat.title}</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    ${cat.items.map(item => `
+                        <div class="bg-zinc-900 rounded-lg overflow-hidden">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-32 object-cover">
+                            <div class="p-3">
+                                <h4 class="font-medium text-sm mb-1">${item.name}</h4>
+                                <p class="text-amber-500 text-sm">${item.price}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            openModal('categoryModal');
+        }
+
+        // Render Stores
+        function renderStores() {
+            const storeList = document.getElementById('storeList');
+            storeList.innerHTML = stores.map((store, index) => `
+                <div class="store-card" onclick="selectStore(${index})">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-amber-600/20 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">${store.name}</h4>
+                            <p class="text-gray-400 text-sm mb-1">${store.address}</p>
+                            <p class="text-gray-500 text-sm">${store.hours}</p>
+                            <p class="text-amber-500 text-sm mt-2">${store.phone}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectStore(index) {
+            const cards = document.querySelectorAll('.store-card');
+            cards.forEach((card, i) => {
+                if (i === index) {
+                    card.style.borderColor = 'var(--accent)';
+                    card.style.background = 'var(--bg-secondary)';
+                } else {
+                    card.style.borderColor = 'var(--border)';
+                    card.style.background = 'var(--card)';
+                }
+            });
+        }
+
+        // Rating Stars
+        function initRatingStars() {
+            const stars = document.querySelectorAll('.star-btn');
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    currentRating = parseInt(star.dataset.rating);
+                    updateStars();
+                });
+                star.addEventListener('mouseenter', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    stars.forEach((s, i) => {
+                        s.style.color = i < rating ? 'var(--accent)' : 'var(--muted)';
+                    });
+                });
+            });
+            
+            const container = document.getElementById('ratingStars');
+            if (container) {
+                container.addEventListener('mouseleave', updateStars);
+            }
+        }
+
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-btn');
+            stars.forEach((star, i) => {
+                star.style.color = i < currentRating ? 'var(--accent)' : 'var(--muted)';
+            });
+        }
+
+        // Form Handlers
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            e.target.reset();
+        }
+
+        function handleFeedbackSubmit(e) {
+            e.preventDefault();
+            alert('Thank you for your feedback!');
+            closeModal('feedbackModal');
+            e.target.reset();
+            currentRating = 0;
+            updateStars();
+        }
+
+        function handleComplaintSubmit(e) {
+            e.preventDefault();
+            alert('Your complaint has been registered. Our support team will contact you within 24 hours.');
+            closeModal('complaintModal');
+            e.target.reset();
+        }
+
+        function handleExpertSubmit(e) {
+            e.preventDefault();
+            alert('Your question has been submitted. Our expert will respond within 48 hours.');
+            closeModal('expertModal');
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>

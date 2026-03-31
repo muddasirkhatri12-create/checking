@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+      fieldset{
+        text-align: center;
+        margin-left: 34%;
+        border: 2px solid black;
+        border-radius: 3px;
+        height: 220px;
+        width: 350px
+      }
+      legend{
+        text-align: center;
+      }
+      .main{
+           display: flex;
+           width: 95%;
+      }
+
+
+
+</style>
+<body>
+    <div class="top">
+        <legend><h1>Sign Form</h1></legend>
+        <fieldset>
+        <div class="main"><div>Full Name :</div><input id="name" type="text" placeholder="Enter Your Name" required></div>
+        <div class="main"><div>Gmail Address :</div><input id="gmail" type="email" placeholder="Enter Your Gmail" required></div>
+        <div class="main"><div>Gender :</div></div>
+        <div class="main"><div>Male </div><input id="g" type="radio" name="Gender" required> <div>Female </div><input id="g" type="radio" name="Gender" required></div>
+        <div class="main"><div>City :</div><select id="city">
+            <option>Karachi</option>
+            <option>Lahore</option>
+            <option>Islamabad</option>
+        </select></div>
+        <div class="main"><div>Password :</div><input id="pass" type="password" placeholder="Enter Your Password" required></div>
+        <button onclick="Table()">Submit</button>
+        </fieldset>
+    </div>
+    <br><br>
+    <table id="class" border="">
+        <tr>
+            <th>Name</th>
+            <th>Gamil</th>
+            <th>Gender</th>
+            <th>City</th>
+            <th>Password</th> 
+        </tr>
+    </table>
+
+
+    <script>
+        function Table(){
+         let name = document.getElementById("name").value;
+         let gmail = document.getElementById("gmail").value;
+         let gender = document.getElementById("g").check;
+         let city = document.getElementById("city").value;
+         let password = document.getElementById("pass").value;
+
+         document.getElementById("class").innerHTML += `<tr><td>${name}</td><td>${gmail}</td><td>${gender}</td><td>${city}</td><td>${password}</td></tr>`
+
+         document.getElementById("name").value = ""
+         document.getElementById("gmail").value = ""
+         document.getElementById("g").value = ""
+         document.getElementById("city").value = ""
+         document.getElementById("pass").value = ""
+        }
+    </script>
+</body>
+</html>

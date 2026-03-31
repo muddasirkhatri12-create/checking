@@ -1,0 +1,19 @@
+javascript=js
+html (coding)
+css (style)
+cmd
+code.
+newfile.
+extention
+filename.html
+tags
+h1
+h2
+h2
+a
+div
+nav
+li
+ul
+id
+
